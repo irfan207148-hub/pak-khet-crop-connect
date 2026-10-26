@@ -39,9 +39,9 @@ function ListingPage() {
   const offers = s.offers.filter((o) => o.listingId === l.id);
   const myOffers = offers.filter((o) => o.buyerId === user?.id);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = act((st) => makeOffer(st, st.currentUserId, { id: uid(), listingId: l.id, pricePerUnit: Number(price), quantity: Number(qty || l.quantity), message: msg.trim().slice(0, 300) }));
+    const err = await act((st) => makeOffer(st, st.currentUserId, { id: uid(), listingId: l.id, pricePerUnit: Number(price), quantity: Number(qty || l.quantity), message: msg.trim().slice(0, 300) }));
     setNote(err ? { ok: false, text: err } : { ok: true, text: t("offerSent") });
     if (!err) { setPrice(""); setQty(""); setMsg(""); }
   };
@@ -58,11 +58,11 @@ function ListingPage() {
       <div className="space-y-5">
         <div className="surface space-y-3 p-5">
           <h1 className="text-3xl font-bold">{t(l.crop)} {l.isDemo && <span className="align-middle text-sm text-accent-foreground">({t("demoTag")})</span>}</h1>
-          <p className="text-3xl font-bold text-primary">{formatPKR(l.pricePerUnit)} <span className="text-base font-normal text-muted-foreground">{t("per")} {t(l.unit)}</span></p>
+          <p className="text-3xl font-bold text-primary">{l.pricePerUnit === null ? t("priceUnset") : formatPKR(l.pricePerUnit)} <span className="text-base font-normal text-muted-foreground">{l.pricePerUnit !== null && <>{t("per")} {t(l.unit)}</>}</span></p>
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div><dt className="text-muted-foreground">{t("quantity")}</dt><dd className="text-lg font-semibold">{l.quantity.toLocaleString()} {t(l.unit)}</dd></div>
             <div><dt className="text-muted-foreground">{t("quality")}</dt><dd className="text-lg font-semibold">{t(`quality${l.quality}`)}</dd></div>
-            <div><dt className="text-muted-foreground">{t("total")}</dt><dd className="text-lg font-semibold">{formatPKR(l.quantity * l.pricePerUnit)}</dd></div>
+            <div><dt className="text-muted-foreground">{t("total")}</dt><dd className="text-lg font-semibold">{l.pricePerUnit === null ? "—" : formatPKR(l.quantity * l.pricePerUnit)}</dd></div>
             <div><dt className="text-muted-foreground">{t("harvestDate")}</dt><dd className="flex items-center gap-1 text-lg font-semibold"><Calendar className="size-4" />{l.harvestDate}</dd></div>
           </dl>
           <p className="flex items-center gap-1"><MapPin className="size-4" />{l.village}, {l.district}</p>

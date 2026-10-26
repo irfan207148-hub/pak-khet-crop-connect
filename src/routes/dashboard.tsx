@@ -48,7 +48,7 @@ function Dashboard() {
             <div key={l.id} className="surface flex flex-wrap items-center gap-3 p-4">
               <Link to="/listing/$id" params={{ id: l.id }} className="min-w-40 flex-1">
                 <p className="text-lg font-bold">{t(l.crop)} · {l.quantity} {t(l.unit)}</p>
-                <p className="text-primary">{formatPKR(l.pricePerUnit)} {t("per")} {t(l.unit)}</p>
+                <p className="text-primary">{l.pricePerUnit === null ? t("priceUnset") : formatPKR(l.pricePerUnit)} {t("per")} {t(l.unit)}</p>
               </Link>
               <StatusBadge status={l.status} />
               <button className="btn btn-outline min-h-10" onClick={() => act((st) => updateListing(st, st.currentUserId, l.id, { status: l.status === "active" ? "sold" : "active" }))}>

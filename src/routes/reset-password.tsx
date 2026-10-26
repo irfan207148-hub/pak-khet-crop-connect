@@ -1,0 +1,7 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect,useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useT } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+export const Route=createFileRoute("/reset-password")({head:()=>({meta:[{title:"Reset password – CropConnect Pakistan"},{name:"description",content:"Securely reset your CropConnect Pakistan account password."},{property:"og:title",content:"Reset your CropConnect Pakistan password"},{property:"og:description",content:"Account password recovery."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"}]}),component:Reset});
+function Reset(){const {t}=useT();const [ready,setReady]=useState(false);const [password,setPassword]=useState("");const [note,setNote]=useState("");useEffect(()=>{setReady(window.location.hash.includes("type=recovery"));},[]);return <form className="mx-auto max-w-lg space-y-4" onSubmit={async e=>{e.preventDefault();if(!ready)return;const {error}=await supabase.auth.updateUser({password});setNote(error?error.message:t("saved"));}}><h1 className="text-2xl font-bold">{t("resetPassword")}</h1>{ready?<><label className="block">{t("password")}<input required type="password" minLength={8} className="field" value={password} onChange={e=>setPassword(e.target.value)}/></label><Button className="btn w-full">{t("save")}</Button></>:<p>{t("resetInvalid")}</p>}{note&&<p role="status">{note}</p>}</form>}

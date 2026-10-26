@@ -2,7 +2,7 @@
 // When the database is connected, the same rules are enforced by
 // Row Level Security policies in supabase/schema.sql.
 
-export type Role = "farmer" | "buyer";
+export type Role = "farmer" | "buyer" | "admin";
 export type CropId = "wheat" | "rice" | "maize" | "sugarcane" | "cotton" | "potato" | "onion" | "tomato";
 export type UnitId = "maund" | "kg" | "ton" | "bori";
 export type Quality = "A" | "B" | "C";
@@ -17,7 +17,7 @@ export const CROP_EMOJI: Record<CropId, string> = {
 export interface User { id: string; role: Role; name: string; phone: string; district: string; village?: string; business?: string; isDemo?: boolean }
 export interface Listing {
   id: string; farmerId: string; crop: CropId; quantity: number; unit: UnitId; quality: Quality;
-  pricePerUnit: number; district: string; village: string; harvestDate: string; photos: string[];
+  pricePerUnit: number | null; district: string; village: string; harvestDate: string; photos: string[];
   status: "active" | "sold"; createdAt: string; isDemo?: boolean;
 }
 export interface Offer { id: string; listingId: string; buyerId: string; pricePerUnit: number; quantity: number; message: string; status: "pending" | "accepted" | "rejected"; createdAt: string }
@@ -39,7 +39,7 @@ export function formatPKR(n: number) {
 export function createListing(s: State, userId: string | null, data: Omit<Listing, "farmerId" | "status" | "createdAt">): State {
   const u = me(s, userId);
   if (u.role !== "farmer") throw new RuleError("Only farmers can list crops");
-  if (data.quantity <= 0 || data.pricePerUnit <= 0) throw new RuleError("Quantity and price must be more than zero");
+  if (!Number.isFinite(data.quantity) || data.quantity <= 0 || (data.pricePerUnit !== null && (!Number.isFinite(data.pricePerUnit) || data.pricePerUnit <= 0))) throw new RuleError("Quantity and price must be more than zero");
   const listing: Listing = { ...data, farmerId: u.id, status: "active", createdAt: new Date().toISOString() };
   return { ...s, listings: [listing, ...s.listings] };
 }
@@ -48,6 +48,8 @@ export function updateListing(s: State, userId: string | null, listingId: string
   const u = me(s, userId);
   const l = s.listings.find((x) => x.id === listingId);
   if (!l || l.farmerId !== u.id) throw new RuleError("You can only edit your own listings");
+  if (patch.quantity !== undefined && (!Number.isFinite(patch.quantity) || patch.quantity <= 0)) throw new RuleError("Check your quantity");
+  if (patch.pricePerUnit !== undefined && patch.pricePerUnit !== null && (!Number.isFinite(patch.pricePerUnit) || patch.pricePerUnit <= 0)) throw new RuleError("Check your price");
   return { ...s, listings: s.listings.map((x) => (x.id === listingId ? { ...x, ...patch } : x)) };
 }
 
@@ -63,7 +65,7 @@ export function makeOffer(s: State, userId: string | null, offer: Omit<Offer, "b
   if (u.role !== "buyer") throw new RuleError("Only buyers can make offers");
   const l = s.listings.find((x) => x.id === offer.listingId);
   if (!l || l.status !== "active") throw new RuleError("This crop is no longer available");
-  if (offer.pricePerUnit <= 0 || offer.quantity <= 0 || offer.quantity > l.quantity) throw new RuleError("Check your price and quantity");
+  if (!Number.isFinite(offer.pricePerUnit) || !Number.isFinite(offer.quantity) || offer.pricePerUnit <= 0 || offer.quantity <= 0 || offer.quantity > l.quantity) throw new RuleError("Check your price and quantity");
   const o: Offer = { ...offer, buyerId: u.id, status: "pending", createdAt: new Date().toISOString() };
   return { ...s, offers: [o, ...s.offers] };
 }
@@ -98,8 +100,8 @@ export function filterListings(listings: Listing[], f: Filters): Listing[] {
     if (l.status !== "active") return false;
     if (f.crop && l.crop !== f.crop) return false;
     if (f.district && l.district !== f.district) return false;
-    if (f.minPrice && l.pricePerUnit < Number(f.minPrice)) return false;
-    if (f.maxPrice && l.pricePerUnit > Number(f.maxPrice)) return false;
+    if (f.minPrice && (l.pricePerUnit === null || l.pricePerUnit < Number(f.minPrice))) return false;
+    if (f.maxPrice && (l.pricePerUnit === null || l.pricePerUnit > Number(f.maxPrice))) return false;
     if (f.minQty && l.quantity < Number(f.minQty)) return false;
     if (q && ![l.crop, l.district, l.village].some((v) => v.toLowerCase().includes(q))) return false;
     return true;
@@ -107,3 +109,8 @@ export function filterListings(listings: Listing[], f: Filters): Listing[] {
 }
 
 export const PHONE_RE = /^03\d{9}$/;
+
+export function validateFairPrice(role: Role | undefined, min: number, max: number, source: string) {
+  if (role !== "admin") throw new RuleError("Admin access required");
+  if (!Number.isFinite(min) || !Number.isFinite(max) || min <= 0 || max < min || !source.trim()) throw new RuleError("Check the price range and source");
+}

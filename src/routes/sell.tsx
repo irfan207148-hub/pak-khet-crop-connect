@@ -28,7 +28,9 @@ function resizeImage(file: File): Promise<string> {
       const scale = Math.min(1, 800 / Math.max(img.width, img.height));
       const c = document.createElement("canvas");
       c.width = img.width * scale; c.height = img.height * scale;
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      const ctx = c.getContext("2d");
+      if (!ctx) { reject(new Error("Photo unavailable")); return; }
+      ctx.drawImage(img, 0, 0, c.width, c.height);
       resolve(c.toDataURL("image/jpeg", 0.7));
       URL.revokeObjectURL(img.src);
     };
@@ -58,12 +60,12 @@ function Sell() {
     setPhotos((p) => [...p, ...urls].slice(0, 4));
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!f.quantity || !f.price || !district || !village || !f.harvestDate) { setErr(t("errRequired")); return; }
+    if (!f.quantity || !district || !village || !f.harvestDate) { setErr(t("errRequired")); return; }
     const id = uid();
-    const error = act((st) => createListing(st, st.currentUserId, {
-      id, crop: f.crop, quantity: Number(f.quantity), unit: f.unit, quality: f.quality, pricePerUnit: Number(f.price),
+    const error = await act((st) => createListing(st, st.currentUserId, {
+      id, crop: f.crop, quantity: Number(f.quantity), unit: f.unit, quality: f.quality, pricePerUnit: f.price ? Number(f.price) : null,
       district: district.trim().slice(0, 50), village: village.trim().slice(0, 60), harvestDate: f.harvestDate, photos,
     }));
     if (error) setErr(error); else navigate({ to: "/listing/$id", params: { id } });
@@ -86,7 +88,7 @@ function Sell() {
           </select>
         </label>
       </div>
-      <label className={label}>{t("price")}<input className="field" type="number" inputMode="numeric" min={1} value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>
+      <label className={label}>{t("priceOptional")}<input className="field" type="number" inputMode="numeric" min={1} value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>
       <fieldset className="space-y-1">
         <legend className="font-semibold">{t("quality")}</legend>
         <div className="grid grid-cols-3 gap-2">

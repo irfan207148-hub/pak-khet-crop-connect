@@ -13,7 +13,7 @@ export function OfferRow({ offer, view }: { offer: Offer; view: "farmer" | "buye
   const l = s.listings.find((x) => x.id === offer.listingId);
   if (!l) return null;
   const other = s.users.find((u) => u.id === (view === "farmer" ? offer.buyerId : l.farmerId));
-  const respond = (status: "accepted" | "rejected") => setErr(act((st) => respondToOffer(st, st.currentUserId, offer.id, status)));
+  const respond = async (status: "accepted" | "rejected") => setErr(await act((st) => respondToOffer(st, st.currentUserId, offer.id, status)));
 
   return (
     <div className="space-y-2 rounded-xl border p-4">
