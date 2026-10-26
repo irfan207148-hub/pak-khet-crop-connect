@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { CROPS, emptyFilters, filterListings, type Filters } from "@/lib/rules";
 import { ListingCard } from "@/components/ListingCard";
+import { FairPrices } from "@/components/FairPrices";
 
 const searchSchema = z.object({
   q: z.string().optional(), crop: z.string().optional(), district: z.string().optional(),
@@ -38,6 +39,7 @@ function Browse() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">{t("browseCrops")}</h1>
+      <FairPrices />
       <div className="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
         <input className="field sm:col-span-2 lg:col-span-3" placeholder={t("search")} value={f.q} onChange={(e) => set("q", e.target.value)} />
         <select className="field" value={f.crop} onChange={(e) => set("crop", e.target.value)} aria-label={t("crop")}>

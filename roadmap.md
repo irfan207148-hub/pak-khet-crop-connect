@@ -1,5 +1,6 @@
 - [ ] Remove preset crop prices; allow seller asking prices and buyer offers.
 - [ ] Connect secure accounts and protected crop/offer storage.
+- [ ] Verify the requested database connection saves and reads back real records.
 - [ ] Add admin listing moderation and fair-price guidance.
 - [ ] Assign Muhammad Irfan's admin access once his verified account is identified.
 - [ ] Test pricing permissions and the connected offer flow.
