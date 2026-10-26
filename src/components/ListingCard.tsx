@@ -21,7 +21,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           <h3 className="text-lg font-bold">{t(listing.crop)}</h3>
           <span className="text-sm text-muted-foreground">{t("quality")}: {listing.quality}</span>
         </div>
-        <p className="text-xl font-bold text-primary">{formatPKR(listing.pricePerUnit)} <span className="text-sm font-normal text-muted-foreground">{t("per")} {t(listing.unit)}</span></p>
+        <p className="text-xl font-bold text-primary">{listing.pricePerUnit === null ? t("priceUnset") : formatPKR(listing.pricePerUnit)} <span className="text-sm font-normal text-muted-foreground">{listing.pricePerUnit !== null && <>{t("per")} {t(listing.unit)}</>}</span></p>
         <p className="text-sm">{listing.quantity.toLocaleString()} × {t(listing.unit)}</p>
         <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-4" />{listing.village}, {listing.district}</p>
       </div>

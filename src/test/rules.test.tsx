@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seed } from "@/lib/store";
-import { canSeeContact, createListing, filterListings, emptyFilters, makeOffer, respondToOffer, updateListing, RuleError } from "@/lib/rules";
+import { canSeeContact, createListing, filterListings, emptyFilters, makeOffer, respondToOffer, updateListing, RuleError, validateFairPrice } from "@/lib/rules";
 
 const base = { id: "x", crop: "wheat" as const, quantity: 10, unit: "maund" as const, quality: "A" as const, pricePerUnit: 4000, district: "Okara", village: "V", harvestDate: "2026-11-01", photos: [] };
 
@@ -24,7 +24,12 @@ describe("CropConnect rules", () => {
     expect(canSeeContact(s, "b1", "f1")).toBe(false);
     expect(canSeeContact(respondToOffer(s, "f1", "o1", "accepted"), "b1", "f1")).toBe(true);
   });
+  it("has no preset demo crop prices", () => { expect(seed().listings.map(l=>l.pricePerUnit)).toEqual(Array(8).fill(null)); });
+  it("seller can omit or enter an asking price", () => { expect(createListing(seed(),"f1",{...base,pricePerUnit:null}).listings[0].pricePerUnit).toBeNull(); expect(createListing(seed(),"f1",base).listings[0].pricePerUnit).toBe(4000); });
+  it("admin cannot set seller transaction prices", () => { const s=seed(); s.users.push({id:"a",role:"admin",name:"Admin",phone:"",district:""}); expect(()=>updateListing(s,"a","l1",{pricePerUnit:5000})).toThrow(RuleError); });
+  it("only admins publish guidance", () => { expect(()=>validateFairPrice("buyer",3000,4000,"Market")).toThrow(RuleError); expect(()=>validateFairPrice("farmer",3000,4000,"Market")).toThrow(RuleError); expect(()=>validateFairPrice("admin",3000,4000,"Market")).not.toThrow(); });
+  it("guidance requires valid range and source", () => { expect(()=>validateFairPrice("admin",4000,3000,"Market")).toThrow(RuleError); expect(()=>validateFairPrice("admin",3000,4000,"")).toThrow(RuleError); });
   it("filters by max price", () => {
-    expect(filterListings(seed().listings, { ...emptyFilters, maxPrice: "500" }).every((l) => l.pricePerUnit <= 500)).toBe(true);
+    expect(filterListings(seed().listings, { ...emptyFilters, maxPrice: "500" }).every((l) => l.pricePerUnit !== null && l.pricePerUnit <= 500)).toBe(true);
   });
 });
