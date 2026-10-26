@@ -14,16 +14,272 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      fair_prices: {
+        Row: {
+          as_of: string
+          crop: string
+          district: string
+          id: string
+          max_price: number
+          min_price: number
+          source: string
+          unit: string
+          updated_by: string
+        }
+        Insert: {
+          as_of: string
+          crop: string
+          district: string
+          id?: string
+          max_price: number
+          min_price: number
+          source: string
+          unit: string
+          updated_by: string
+        }
+        Update: {
+          as_of?: string
+          crop?: string
+          district?: string
+          id?: string
+          max_price?: number
+          min_price?: number
+          source?: string
+          unit?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fair_prices_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listings: {
+        Row: {
+          created_at: string
+          crop: string
+          district: string
+          farmer_id: string
+          harvest_date: string
+          id: string
+          photos: string[]
+          price_per_unit: number | null
+          quality: string
+          quantity: number
+          status: string
+          unit: string
+          village: string
+        }
+        Insert: {
+          created_at?: string
+          crop: string
+          district: string
+          farmer_id: string
+          harvest_date: string
+          id?: string
+          photos?: string[]
+          price_per_unit?: number | null
+          quality: string
+          quantity: number
+          status?: string
+          unit: string
+          village: string
+        }
+        Update: {
+          created_at?: string
+          crop?: string
+          district?: string
+          farmer_id?: string
+          harvest_date?: string
+          id?: string
+          photos?: string[]
+          price_per_unit?: number | null
+          quality?: string
+          quantity?: number
+          status?: string
+          unit?: string
+          village?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listings_farmer_id_fkey"
+            columns: ["farmer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offers: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          listing_id: string
+          message: string
+          price_per_unit: number
+          quantity: number
+          status: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          listing_id: string
+          message?: string
+          price_per_unit: number
+          quantity: number
+          status?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          listing_id?: string
+          message?: string
+          price_per_unit?: number
+          quantity?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      private_contacts: {
+        Row: {
+          phone: string
+          user_id: string
+        }
+        Insert: {
+          phone: string
+          user_id: string
+        }
+        Update: {
+          phone?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "private_contacts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          business: string | null
+          district: string
+          id: string
+          name: string
+          village: string | null
+        }
+        Insert: {
+          business?: string | null
+          district?: string
+          id: string
+          name?: string
+          village?: string | null
+        }
+        Update: {
+          business?: string | null
+          district?: string
+          id?: string
+          name?: string
+          village?: string | null
+        }
+        Relationships: []
+      }
+      transport_posts: {
+        Row: {
+          date: string
+          from_village: string
+          id: string
+          note: string
+          space_tons: number
+          to_market: string
+          user_id: string
+        }
+        Insert: {
+          date: string
+          from_village: string
+          id?: string
+          note?: string
+          space_tons: number
+          to_market: string
+          user_id: string
+        }
+        Update: {
+          date?: string
+          from_village?: string
+          id?: string
+          note?: string
+          space_tons?: number
+          to_market?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transport_posts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "farmer" | "buyer" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +406,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["farmer", "buyer", "admin"],
+    },
   },
 } as const
