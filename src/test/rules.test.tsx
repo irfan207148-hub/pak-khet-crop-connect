@@ -7,7 +7,7 @@ const base = { id: "x", crop: "wheat" as const, quantity: 10, unit: "maund" as c
 describe("CropConnect rules", () => {
   it("only farmers can create listings", () => {
     expect(() => createListing(seed(), "b1", base)).toThrow(RuleError);
-    expect(createListing(seed(), "f1", base).listings[0].farmerId).toBe("f1");
+    expect(createListing(seed(), "f1", base).listings[0]?.farmerId).toBe("f1");
   });
   it("users cannot edit someone else's listing", () => {
     expect(() => updateListing(seed(), "f2", "l1", { status: "sold" })).toThrow(RuleError);
@@ -25,11 +25,12 @@ describe("CropConnect rules", () => {
     expect(canSeeContact(respondToOffer(s, "f1", "o1", "accepted"), "b1", "f1")).toBe(true);
   });
   it("has no preset demo crop prices", () => { expect(seed().listings.map(l=>l.pricePerUnit)).toEqual(Array(8).fill(null)); });
-  it("seller can omit or enter an asking price", () => { expect(createListing(seed(),"f1",{...base,pricePerUnit:null}).listings[0].pricePerUnit).toBeNull(); expect(createListing(seed(),"f1",base).listings[0].pricePerUnit).toBe(4000); });
+  it("seller can omit or enter an asking price", () => { expect(createListing(seed(),"f1",{...base,pricePerUnit:null}).listings[0]?.pricePerUnit).toBeNull(); expect(createListing(seed(),"f1",base).listings[0]?.pricePerUnit).toBe(4000); });
   it("admin cannot set seller transaction prices", () => { const s=seed(); s.users.push({id:"a",role:"admin",name:"Admin",phone:"",district:""}); expect(()=>updateListing(s,"a","l1",{pricePerUnit:5000})).toThrow(RuleError); });
   it("only admins publish guidance", () => { expect(()=>validateFairPrice("buyer",3000,4000,"Market")).toThrow(RuleError); expect(()=>validateFairPrice("farmer",3000,4000,"Market")).toThrow(RuleError); expect(()=>validateFairPrice("admin",3000,4000,"Market")).not.toThrow(); });
   it("guidance requires valid range and source", () => { expect(()=>validateFairPrice("admin",4000,3000,"Market")).toThrow(RuleError); expect(()=>validateFairPrice("admin",3000,4000,"")).toThrow(RuleError); });
   it("filters by max price", () => {
-    expect(filterListings(seed().listings, { ...emptyFilters, maxPrice: "500" }).every((l) => l.pricePerUnit !== null && l.pricePerUnit <= 500)).toBe(true);
+    const s=seed(); const first=s.listings[0]; if(!first) throw new Error("Missing test crop");
+    expect(filterListings([{...first,pricePerUnit:400},{...first,id:"high",pricePerUnit:600},{...first,id:"unset",pricePerUnit:null}], { ...emptyFilters, maxPrice: "500" }).map(l=>l.id)).toEqual(["l1"]);
   });
 });
