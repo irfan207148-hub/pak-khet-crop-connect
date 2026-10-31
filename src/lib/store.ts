@@ -52,7 +52,7 @@ export async function refreshStore() {
   if (version !== refreshVersion) return;
   state = {
     currentUserId: identity?.id ?? null,
-    users: (profiles.data ?? []).map((p) => ({ id: p.id, name: p.name, district: p.district, village: p.village ?? undefined, business: p.business ?? undefined, phone: contacts.data?.find(c => c.user_id === p.id)?.phone ?? "", role: (roles.data?.find(r => r.user_id === p.id && r.role === "admin")?.role ?? roles.data?.find(r => r.user_id === p.id)?.role ?? "farmer") as Role })),
+    users: (profiles.data ?? []).map((p) => ({ id: p.id, name: p.name, district: p.district, ...(p.village ? {village:p.village} : {}), ...(p.business ? {business:p.business} : {}), phone: contacts.data?.find(c => c.user_id === p.id)?.phone ?? "", role: (roles.data?.find(r => r.user_id === p.id && r.role === "admin")?.role ?? roles.data?.find(r => r.user_id === p.id)?.role ?? "farmer") as Role })),
     listings: (listings.data ?? []).map(l => ({ id: l.id, farmerId: l.farmer_id, crop: l.crop as CropId, quantity: l.quantity, unit: l.unit as UnitId, quality: l.quality as Quality, pricePerUnit: l.price_per_unit, district: l.district, village: l.village, harvestDate: l.harvest_date, photos: l.photos, status: l.status as "active" | "sold", createdAt: l.created_at })),
     offers: (offers.data ?? []).map(o => ({ id: o.id, listingId: o.listing_id, buyerId: o.buyer_id, pricePerUnit: o.price_per_unit, quantity: o.quantity, message: o.message, status: o.status as "pending" | "accepted" | "rejected", createdAt: o.created_at })),
     transport: (transport.data ?? []).map(p => ({ id: p.id, userId: p.user_id, fromVillage: p.from_village, toMarket: p.to_market, date: p.date, spaceTons: p.space_tons, note: p.note })),

@@ -26,6 +26,7 @@ function Dashboard() {
   const s = useStore();
   const user = useCurrentUser();
   if (!user) return <NeedAccount />;
+  if (user.role === "admin") return <div className="space-y-4"><h1 className="text-3xl font-bold">{t("adminTitle")}</h1><Link to="/admin" className="btn btn-primary">{t("adminTitle")}</Link></div>;
 
   if (user.role === "farmer") {
     const mine = s.listings.filter((l) => l.farmerId === user.id);

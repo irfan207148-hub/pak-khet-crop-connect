@@ -31,7 +31,7 @@ function Browse() {
   const s = useStore();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/browse" });
-  const f: Filters = { ...emptyFilters, ...search };
+  const f: Filters = { q:search.q ?? "", crop:search.crop ?? "", district:search.district ?? "", minPrice:search.minPrice ?? "", maxPrice:search.maxPrice ?? "", minQty:search.minQty ?? "" };
   const set = (k: keyof Filters, v: string) => navigate({ search: (p) => ({ ...p, [k]: v || undefined }), replace: true });
   const districts = [...new Set(s.listings.map((l) => l.district))].sort();
   const results = filterListings(s.listings, f);
