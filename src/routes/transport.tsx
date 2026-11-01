@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Warehouse, Truck } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -37,6 +37,7 @@ function Transport() {
       <div>
         <h1 className="text-3xl font-bold">{t("transportTitle")}</h1>
         <p className="text-muted-foreground">{t("transportIntro")}</p>
+        <Link to="/drivers" className="btn btn-primary mt-3"><Truck className="size-5" />{t("drivers")}</Link>
       </div>
       <section className="space-y-3">
         <h2 className="text-2xl font-bold">{t("collectionPoints")}</h2>
