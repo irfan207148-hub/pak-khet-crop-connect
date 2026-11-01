@@ -14,6 +14,79 @@ export type Database = {
   }
   public: {
     Tables: {
+      driver_documents: {
+        Row: {
+          cnic: string
+          licence_no: string
+          user_id: string
+        }
+        Insert: {
+          cnic: string
+          licence_no: string
+          user_id: string
+        }
+        Update: {
+          cnic?: string
+          licence_no?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_documents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "drivers"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      drivers: {
+        Row: {
+          admin_note: string
+          area: string
+          capacity_tons: number
+          created_at: string
+          name: string
+          phone: string
+          status: string
+          user_id: string
+          vehicle_reg: string
+          vehicle_type: string
+        }
+        Insert: {
+          admin_note?: string
+          area: string
+          capacity_tons: number
+          created_at?: string
+          name: string
+          phone: string
+          status?: string
+          user_id: string
+          vehicle_reg: string
+          vehicle_type: string
+        }
+        Update: {
+          admin_note?: string
+          area?: string
+          capacity_tons?: number
+          created_at?: string
+          name?: string
+          phone?: string
+          status?: string
+          user_id?: string
+          vehicle_reg?: string
+          vehicle_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drivers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fair_prices: {
         Row: {
           as_of: string
