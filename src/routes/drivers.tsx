@@ -113,7 +113,7 @@ function RegisterDriver({ userId, onDone }: { userId: string; onDone: () => void
     setMsg("");
     if (!/^03\d{9}$/.test(f.phone)) return setMsg("Phone must look like 03XXXXXXXXX");
     if (!/^\d{5}-?\d{7}-?\d$/.test(f.cnic)) return setMsg("CNIC must look like 12345-1234567-1");
-    if (!files.vehicle || !files.cnic || !files.licence) return setMsg(t("errRequired"));
+    if (!files['vehicle'] || !files['cnic'] || !files['licence']) return setMsg(t("errRequired"));
     setBusy(true);
     try {
       for (const [k, file] of Object.entries(files)) {
