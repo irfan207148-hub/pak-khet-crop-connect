@@ -20,6 +20,7 @@ export type Database = {
           licence_no: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cnic: string
           licence_no: string
@@ -53,6 +54,7 @@ export type Database = {
           vehicle_reg: string
           vehicle_type: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string
           area: string
@@ -99,6 +101,7 @@ export type Database = {
           unit: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           as_of: string
           crop: string
@@ -147,6 +150,7 @@ export type Database = {
           unit: string
           village: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           crop: string
@@ -198,6 +202,7 @@ export type Database = {
           quantity: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           created_at?: string
@@ -240,6 +245,7 @@ export type Database = {
           phone: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           phone: string
           user_id: string
@@ -266,6 +272,7 @@ export type Database = {
           name: string
           village: string | null
         }
+        ComputedFields: never
         Insert: {
           business?: string | null
           district?: string
@@ -292,6 +299,7 @@ export type Database = {
           to_market: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           date: string
           from_village: string
@@ -326,6 +334,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
